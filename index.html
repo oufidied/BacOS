@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bac Révisions">
+<meta name="theme-color" content="#1a1a2e">
+<title>Planning Bac — Français & Maths</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+ 
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { font-family: 'Inter', system-ui, sans-serif; background: #f0f2f7; min-height: 100vh; padding-bottom: 80px; color: #1a1a2e; }
+ 
+/* ── HEADER ── */
+.app-header {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 55%, #0f3460 100%);
+  color: #fff;
+  padding: 36px 20px 28px;
+  text-align: center;
+  position: relative;
+}
+.header-eyebrow {
+  font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  opacity: 0.55; margin-bottom: 8px; font-family: monospace;
+}
+.header-title {
+  font-size: clamp(22px, 6vw, 38px);
+  font-weight: 800; letter-spacing: -1px;
+  background: linear-gradient(90deg, #FFD700, #FF9800);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 6px;
+}
+.header-sub { opacity: 0.7; font-size: 14px; margin-bottom: 16px; }
+.header-badges { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.hbadge {
+  border-radius: 20px; padding: 4px 13px; font-size: 11px;
+  font-family: monospace; font-weight: 600;
+}
+ 
+/* ── NAV TABS ── */
+.nav-tabs {
+  background: #fff;
+  border-bottom: 2px solid #e8ecf1;
+  display: flex; position: sticky; top: 0; z-index: 50;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.nav-tab {
+  flex: 1; padding: 14px 10px; text-align: center;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  border: none; background: none; color: #999;
+  border-bottom: 3px solid transparent; margin-bottom: -2px;
+  transition: all .2s; letter-spacing: 0.3px;
+}
+.nav-tab.active { color: #0f3460; border-bottom-color: #FF9800; }
+ 
+/* ── PANELS ── */
+.panel { display: none; }
+.panel.active { display: block; animation: fadeSlide .3s ease; }
+@keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+ 
+/* ── STATS ROW ── */
+.stats-section { max-width: 900px; margin: 0 auto; padding: 14px 12px 0; }
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat-card {
+  background: #fff; border-radius: 12px; padding: 12px 8px;
+  text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.stat-val { font-size: 26px; font-weight: 800; color: #FF9800; line-height: 1; }
+.stat-lbl { font-size: 10px; color: #999; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
+ 
+/* ── PROGRESS ── */
+.progress-card {
+  background: #fff; border-radius: 12px; padding: 14px 16px; margin-top: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.progress-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.progress-title { font-weight: 700; font-size: 13px; color: #1a1a2e; }
+.progress-pct { font-size: 12px; color: #999; }
+.progress-outer { height: 7px; background: #eee; border-radius: 4px; overflow: hidden; }
+.progress-inner {
+  height: 100%; border-radius: 4px;
+  background: linear-gradient(90deg, #667eea, #FF9800);
+  transition: width .5s cubic-bezier(0.4,0,0.2,1);
+}
+ 
+/* ── LEGEND ── */
+.legend {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  padding: 12px 14px; background: #fff; border-radius: 12px;
+  margin-top: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.leg { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #666; }
+.leg-dot { width: 10px; height: 10px; border-radius: 3px; }
+ 
+/* ── DAY CARD ── */
+.days-section { max-width: 900px; margin: 0 auto; padding: 10px 12px 20px; }
+.day-card {
+  background: #fff; border-radius: 18px; overflow: hidden;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.08); margin-bottom: 20px;
+}
+.day-header-btn {
+  width: 100%; border: none; background: none; padding: 0; cursor: pointer; text-align: left; display: block;
+}
+.day-header {
+  padding: 15px 18px;
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 8px;
+}
+.day-header-left {}
+.day-name { color: #fff; font-weight: 800; font-size: 19px; }
+.day-date { color: rgba(255,255,255,.65); font-size: 13px; margin-left: 8px; }
+.day-note { color: rgba(255,255,255,.8); font-size: 11.5px; margin-top: 3px; }
+.day-header-right { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+.day-count {
+  border-radius: 8px; padding: 3px 10px; font-size: 11px; font-weight: 700;
+  background: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.25);
+}
+.day-chevron { color: rgba(255,255,255,.7); font-size: 14px; transition: transform .25s; margin-left: 4px; }
+.day-card.open .day-chevron { transform: rotate(180deg); }
+ 
+.day-body { overflow: hidden; max-height: 0; transition: max-height .4s cubic-bezier(0.4,0,0.2,1); }
+.day-card.open .day-body { max-height: 6000px; }
+.day-inner { padding: 12px 14px 14px; }
+ 
+/* ── SLOT CARD ── */
+.slot-card {
+  border-radius: 12px; padding: 10px 13px; margin-bottom: 8px;
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+  border: 1.5px solid;
+  transition: box-shadow .2s;
+  position: relative;
+}
+.slot-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+.slot-left { flex: 1; min-width: 0; }
+.slot-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 4px; }
+.slot-badge {
+  color: #fff; border-radius: 6px; padding: 2px 9px;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+}
+.slot-time { color: #888; font-size: 11.5px; font-weight: 600; }
+.slot-label { font-weight: 600; font-size: 13.5px; line-height: 1.35; margin-bottom: 3px; }
+.slot-detail { color: #666; font-size: 12px; line-height: 1.55; }
+.slot-fixed-tag {
+  font-size: 10px; color: #aaa; font-style: italic;
+}
+ 
+/* ── SLOT DONE ── */
+.slot-card.done-card { opacity: .55; }
+.check-row { display: flex; align-items: center; gap: 7px; margin-top: 7px; }
+.check-box {
+  width: 21px; height: 21px; border-radius: 6px;
+  border: 2px solid #ccc; background: #fff;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: all .18s; flex-shrink: 0;
+}
+.check-box.ticked { background: #43A047; border-color: #43A047; }
+.check-box.ticked::after { content: '✓'; color: #fff; font-weight: 800; font-size: 12px; }
+.check-txt { font-size: 11.5px; color: #aaa; }
+.check-box.ticked ~ .check-txt { color: #43A047; text-decoration: line-through; }
+ 
+/* ── SLOT ACTION BUTTONS ── */
+.slot-actions { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
+.action-btn {
+  border-radius: 7px; padding: 5px 9px; cursor: pointer;
+  font-size: 13px; border: 1px solid; background: none;
+  transition: opacity .15s;
+}
+.action-btn:hover { opacity: .7; }
+ 
+/* ── EDIT FORM ── */
+.edit-form {
+  border-radius: 12px; padding: 13px; margin-bottom: 8px;
+  border: 2px solid;
+}
+.edit-form input, .edit-form textarea, .edit-form select {
+  width: 100%; padding: 7px 10px; border-radius: 8px; border: 1px solid #ddd;
+  font-family: inherit; font-size: 13px; margin-bottom: 6px; outline: none;
+  background: #fff; color: #222;
+}
+.edit-form textarea { resize: vertical; line-height: 1.5; }
+.edit-form input:focus, .edit-form textarea:focus, .edit-form select:focus { border-color: #667eea; }
+.edit-form-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.edit-form-row input, .edit-form-row select { flex: 1; min-width: 100px; }
+.edit-save-btn {
+  border: none; border-radius: 8px; padding: 7px 16px;
+  cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 600;
+  color: #fff; transition: opacity .15s;
+}
+.edit-cancel-btn {
+  border: none; border-radius: 8px; padding: 7px 14px;
+  cursor: pointer; font-family: inherit; font-size: 13px;
+  background: #eee; color: #555;
+}
+ 
+/* ── ADD SLOT ── */
+.add-slot-btn {
+  width: 100%; padding: 10px; background: none;
+  border: 2px dashed #ddd; border-radius: 10px;
+  cursor: pointer; color: #bbb; font-size: 13px;
+  font-family: inherit; margin-top: 4px; transition: all .2s;
+}
+.add-slot-btn:hover { border-color: #667eea; color: #667eea; background: #f0f1ff; }
+ 
+/* ── SUBJECT COLORS ── */
+/* Applied inline via JS */
+ 
+/* ── CONSEILS PANEL ── */
+.conseils-section { max-width: 900px; margin: 0 auto; padding: 14px 12px 20px; display: flex; flex-direction: column; gap: 14px; }
+.conseil-card {
+  background: #fff; border-radius: 16px; overflow: hidden;
+  box-shadow: 0 2px 14px rgba(0,0,0,0.07);
+}
+.conseil-head {
+  padding: 14px 18px; border-bottom: 1px solid #f0f0f0;
+  display: flex; align-items: center; gap: 10px; border-left: 4px solid;
+}
+.conseil-head-icon { font-size: 18px; }
+.conseil-head-title { font-weight: 700; font-size: 15px; }
+.conseil-body { padding: 14px 18px; display: flex; flex-direction: column; gap: 11px; }
+.conseil-item { display: flex; gap: 10px; font-size: 13px; line-height: 1.55; }
+.conseil-num { font-weight: 800; color: #667eea; font-size: 14px; flex-shrink: 0; width: 18px; }
+.conseil-txt { color: #555; }
+.conseil-txt strong { color: #1a1a2e; font-weight: 600; }
+.oeuvre-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 14px 18px; }
+.oeuvre-chip { background: #f7f8ff; border: 1px solid #e0e4ff; border-radius: 10px; padding: 10px 12px; font-size: 12px; line-height: 1.45; }
+.oeuvre-chip strong { display: block; color: #667eea; font-size: 11px; font-weight: 700; letter-spacing: 0.3px; margin-bottom: 2px; }
+ 
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+  background: #fff; border-top: 1px solid #e8ecf1;
+  display: flex; padding-bottom: env(safe-area-inset-bottom);
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+}
+.bnav-btn {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  gap: 3px; padding: 9px 6px; border: none; background: none;
+  cursor: pointer; color: #bbb; transition: color .2s; font-family: inherit;
+}
+.bnav-btn.active { color: #FF9800; }
+.bnav-icon { font-size: 20px; }
+.bnav-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+ 
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 82px; left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  opacity: 0; pointer-events: none;
+  background: #1a1a2e; color: #fff;
+  padding: 9px 20px; border-radius: 30px;
+  font-size: 13px; font-weight: 600; z-index: 999;
+  transition: all .3s cubic-bezier(0.34,1.56,0.64,1);
+  white-space: nowrap; box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+ 
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: #ddd; border-radius: 2px; }
+</style>
+</head>
+<body>
+ 
+<!-- HEADER -->
+<header class="app-header">
+  <div class="header-eyebrow">Planning de révisions</div>
+  <div class="header-title">BAC FRANÇAIS &amp; MATHS</div>
+  <div class="header-sub">2 juin → Lundi 9 juin · Première</div>
+  <div class="header-badges">
+    <span class="hbadge" style="background:#FF980022;border:1px solid #FF980055;color:#FF9800">📖 Français</span>
+    <span class="hbadge" style="background:#1E88E522;border:1px solid #1E88E555;color:#1E88E5">🔢 Maths</span>
+    <span class="hbadge" style="background:#9C27B022;border:1px solid #9C27B055;color:#9C27B0">🏋️ 4 DS entraînement</span>
+    <span class="hbadge" style="background:#E91E6322;border:1px solid #E91E6355;color:#E91E63">🥊 Boxe &amp; tuteurs</span>
+  </div>
+</header>
+ 
+<!-- NAV TABS -->
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="switchPanel('planning')">📅 Planning</button>
+  <button class="nav-tab" onclick="switchPanel('conseils')">💡 Stratégie</button>
+</div>
+ 
+<!-- PLANNING PANEL -->
+<div class="panel active" id="panel-planning">
+ 
+  <div class="stats-section">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-val" id="statDone">0</div>
+        <div class="stat-lbl">Faits</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="statTotal" style="color:#1E88E5">0</div>
+        <div class="stat-lbl">Total</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="statPct" style="color:#43A047">0%</div>
+        <div class="stat-lbl">Avancement</div>
+      </div>
+    </div>
+ 
+    <div class="progress-card">
+      <div class="progress-top">
+        <span class="progress-title">Progression de la semaine</span>
+        <span class="progress-pct" id="progressLabel">0 / 0 sessions</span>
+      </div>
+      <div class="progress-outer">
+        <div class="progress-inner" id="progressBar" style="width:0%"></div>
+      </div>
+    </div>
+ 
+    <div class="legend">
+      <div class="leg"><div class="leg-dot" style="background:#FF9800"></div>Français</div>
+      <div class="leg"><div class="leg-dot" style="background:#1E88E5"></div>Maths</div>
+      <div class="leg"><div class="leg-dot" style="background:#7B1FA2"></div>DS Entraîn.</div>
+      <div class="leg"><div class="leg-dot" style="background:#9C27B0"></div>Tuteur</div>
+      <div class="leg"><div class="leg-dot" style="background:#E91E63"></div>Boxe</div>
+      <div class="leg"><div class="leg-dot" style="background:#BDBDBD"></div>Pause</div>
+      <span style="color:#bbb;font-size:11px;margin-left:4px;font-style:italic">· ✏️ modifiable · 🔒 fixe</span>
+    </div>
+  </div>
+ 
+  <div class="days-section" id="daysContainer"></div>
+</div>
+ 
+<!-- CONSEILS PANEL -->
+<div class="panel" id="panel-conseils">
+  <div class="conseils-section">
+ 
+    <div class="conseil-card">
+      <div class="conseil-head" style="border-left-color:#FF9800">
+        <span class="conseil-head-icon">📘</span>
+        <span class="conseil-head-title">Tuteur Français — Mardi soir</span>
+      </div>
+      <div class="conseil-body">
+        <div class="conseil-item"><span class="conseil-num">1</span><span class="conseil-txt"><strong>Problématisation express :</strong> Demande au tuteur de t'aider à formuler 3 problématiques types sur les Cahiers de Douai. L'intro représente 30% de la note.</span></div>
+        <div class="conseil-item"><span class="conseil-num">2</span><span class="conseil-txt"><strong>Structure du commentaire :</strong> Travaillez un plan en 2 axes. Ex : Axe 1 = vitalité/sensorialité, Axe 2 = mélancolie et désir de fuite.</span></div>
+        <div class="conseil-item"><span class="conseil-num">3</span><span class="conseil-txt"><strong>Citations-clés :</strong> Sélectionne 5-7 vers marquants. Le tuteur t'aide à construire une micro-analyse de chacun.</span></div>
+        <div class="conseil-item"><span class="conseil-num">4</span><span class="conseil-txt"><strong>Figures de style :</strong> Révise anaphore, oxymore, allitération avec des exemples tirés directement de Rimbaud.</span></div>
+        <div class="conseil-item"><span class="conseil-num">5</span><span class="conseil-txt"><strong>Dissertation :</strong> Si le temps le permet, esquisse un plan sur « La poésie est-elle une expérience sensible du monde ? »</span></div>
+      </div>
+    </div>
+ 
+    <div class="conseil-card">
+      <div class="conseil-head" style="border-left-color:#1E88E5">
+        <span class="conseil-head-icon">📐</span>
+        <span class="conseil-head-title">Tuteur Maths — Samedi 11h</span>
+      </div>
+      <div class="conseil-body">
+        <div class="conseil-item"><span class="conseil-num">1</span><span class="conseil-txt"><strong>Prépare une liste :</strong> Avant le tuteur, note les 3-4 types d'exercices que tu rates dans tes Sujets 0.</span></div>
+        <div class="conseil-item"><span class="conseil-num">2</span><span class="conseil-txt"><strong>Méthode &gt; résultat :</strong> Demande-lui de corriger ta démarche pas seulement la réponse. Les étapes comptent autant que le résultat final.</span></div>
+        <div class="conseil-item"><span class="conseil-num">3</span><span class="conseil-txt"><strong>Vérification rapide :</strong> Techniques de vérification en 30 secondes (sens, cas particuliers, encadrements).</span></div>
+      </div>
+    </div>
+ 
+    <div class="conseil-card">
+      <div class="conseil-head" style="border-left-color:#7B1FA2">
+        <span class="conseil-head-icon">🎯</span>
+        <span class="conseil-head-title">Méthode DS Entraînement (2h)</span>
+      </div>
+      <div class="conseil-body">
+        <div class="conseil-item"><span class="conseil-num">→</span><span class="conseil-txt"><strong>Pas de rédaction complète.</strong> Seulement : intro (problématique + annonce plan) + plan détaillé 2 axes × 2 sous-parties avec citations repérées.</span></div>
+        <div class="conseil-item"><span class="conseil-num">→</span><span class="conseil-txt"><strong>Chrono conseillé :</strong> 20 min réflexion → 20 min intro → 60 min plan → 20 min relecture.</span></div>
+        <div class="conseil-item"><span class="conseil-num">→</span><span class="conseil-txt"><strong>Auto-évaluation :</strong> Ai-je une vraie réponse à la question ? Mes axes sont-ils opposés ou complémentaires ?</span></div>
+      </div>
+    </div>
+ 
+    <div class="conseil-card">
+      <div class="conseil-head" style="border-left-color:#667eea">
+        <span class="conseil-head-icon">📚</span>
+        <span class="conseil-head-title">Les 4 Œuvres — Axes essentiels</span>
+      </div>
+      <div class="oeuvre-grid">
+        <div class="oeuvre-chip"><strong>Cahiers de Douai</strong>Rimbaud — révolte, ivresse sensorielle, jeunesse rebelle, fuite</div>
+        <div class="oeuvre-chip"><strong>Le Menteur</strong>Corneille — identité/mensonge, comédie baroque, séduction par la parole</div>
+        <div class="oeuvre-chip"><strong>Sido &amp; LVDLV</strong>Colette — mémoire, nature, figure maternelle, sensualité du souvenir</div>
+        <div class="oeuvre-chip"><strong>Disc. Serv. Vol.</strong>La Boétie — tyrannie consentie, liberté, habitude, rhétorique humaniste</div>
+      </div>
+    </div>
+ 
+    <div class="conseil-card">
+      <div class="conseil-head" style="border-left-color:#E91E63">
+        <span class="conseil-head-icon">⚡</span>
+        <span class="conseil-head-title">Tips &amp; Mindset J-7</span>
+      </div>
+      <div class="conseil-body">
+        <div class="conseil-item"><span class="conseil-num">→</span><span class="conseil-txt"><strong>Matin = Français :</strong> mémoire plus fraîche le matin. Maths en après-midi (plus mécanique).</span></div>
+        <div class="conseil-item"><span class="conseil-num">→</span><span class="conseil-txt"><strong>Pomodoro :</strong> 45 min de travail → 10 min de pause. Respecte-les vraiment.</span></div>
+        <div class="conseil-item"><span class="conseil-num">→</span><span class="conseil-txt"><strong>Jeudi &amp; Vendredi :</strong> jours les plus importants — pas d'écrans le soir. Dors avant 23h30.</span></div>
+        <div class="conseil-item"><span class="conseil-num">→</span><span class="conseil-txt"><strong>Dimanche :</strong> relecture légère uniquement. Aucun nouveau contenu. Couche-toi à 22h max.</span></div>
+      </div>
+    </div>
+ 
+  </div>
+</div>
+ 
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="bnav-btn active" id="bnav-planning" onclick="switchPanel('planning')">
+    <span class="bnav-icon">📅</span>
+    <span class="bnav-label">Planning</span>
+  </button>
+  <button class="bnav-btn" id="bnav-conseils" onclick="switchPanel('conseils')">
+    <span class="bnav-icon">💡</span>
+    <span class="bnav-label">Stratégie</span>
+  </button>
+</div>
+ 
+<div class="toast" id="toast"></div>
+ 
+<script>
+// ═══════════════════════════════════════════
+//  SUBJECT CONFIG
+// ═══════════════════════════════════════════
+const SUBJECTS = {
+  français:  { bg:'#FFF3E0', border:'#FF9800', badge:'#FF9800', text:'#7A4200' },
+  maths:     { bg:'#E3F2FD', border:'#1E88E5', badge:'#1E88E5', text:'#0D47A1' },
+  ds:        { bg:'#EDE7F6', border:'#7B1FA2', badge:'#7B1FA2', text:'#4A148C' },
+  tuteur:    { bg:'#F3E5F5', border:'#9C27B0', badge:'#9C27B0', text:'#4A148C' },
+  boxe:      { bg:'#FCE4EC', border:'#E91E63', badge:'#E91E63', text:'#880E4F' },
+  pause:     { bg:'#F5F5F5', border:'#BDBDBD', badge:'#9E9E9E', text:'#424242' },
+  détente:   { bg:'#E8F5E9', border:'#43A047', badge:'#43A047', text:'#1B5E20' },
+};
+ 
+const DAY_COLORS = ['#667eea','#764ba2','#f093fb','#4facfe','#43e97b','#fa709a','#a18cd1'];
+ 
+// ═══════════════════════════════════════════
+//  INITIAL DATA
+// ═══════════════════════════════════════════
+const DEFAULT_SCHEDULE = [
+  {
+    day:'Lundi', date:'2 juin', open:true,
+    note:'Cours 8h30–17h30',
+    slots:[
+      { id:'l1', time:'18h00–19h30', subject:'français', label:'📖 Français – Les Cahiers de Douai', detail:'Relire les poèmes clés, noter les axes thématiques (jeunesse, révolte, nature), préparer les citations essentielles.', fixed:false, checkable:true, done:false },
+      { id:'l2', time:'19h30–20h00', subject:'pause',    label:'🍽️ Dîner / Pause', detail:'', fixed:false, checkable:false },
+      { id:'l3', time:'20h00–21h30', subject:'français', label:'📖 Cahiers de Douai (suite)', detail:'Problématiques possibles, axes de dissertation/commentaire, schémas de plan.', fixed:false, checkable:true, done:false },
+      { id:'l4', time:'21h30–22h00', subject:'détente',  label:'😌 Détente & décompression', detail:'Écran, lecture légère…', fixed:false, checkable:false },
+    ]
+  },
+  {
+    day:'Mardi', date:'3 juin', open:false,
+    note:'Cours 8h30–17h30 · Tuteur français',
+    slots:[
+      { id:'ma1', time:'18h00–19h00', subject:'tuteur',   label:'👨‍🏫 Tuteur Français', detail:'Méthodes : construire un plan de commentaire et de dissertation sur Les Cahiers de Douai. Voir onglet Stratégie pour les points précis à travailler.', fixed:true, checkable:false },
+      { id:'ma2', time:'19h00–19h30', subject:'pause',    label:'🍽️ Dîner / Pause', detail:'', fixed:false, checkable:false },
+      { id:'ma3', time:'19h30–21h00', subject:'français', label:'📚 Français – Le Menteur (Corneille)', detail:'Lire/relire les scènes clés, noter les enjeux (comédie, mensonge, baroque). Préparer 2–3 axes.', fixed:false, checkable:true, done:false },
+      { id:'ma4', time:'21h00–22h00', subject:'maths',    label:'🔢 Maths – Révision légère', detail:'Revoir les formules et théorèmes essentiels (analyse, probabilités) sans se fatiguer.', fixed:false, checkable:true, done:false },
+    ]
+  },
+  {
+    day:'Mercredi', date:'4 juin', open:false,
+    note:'Cours maths 10h30–12h40 · Tuteur français 15h · Boxe 17h45–18h45',
+    slots:[
+      { id:'me1', time:'8h00–10h00',   subject:'ds',       label:'🏋️ DS Entraînement #1 – Cahiers de Douai', detail:'⏱ 2h minutées. Tire un sujet (dissertation ou commentaire), fais uniquement un PLAN DÉTAILLÉ sans tout rédiger. Entraîne ta pensée, pas ta plume.', fixed:false, checkable:true, done:false },
+      { id:'me2', time:'10h30–12h40',  subject:'maths',    label:'📐 Cours Maths', detail:'Cours de révision officiel. Sois attentif aux méthodes vues.', fixed:true, checkable:false },
+      { id:'me3', time:'12h40–14h00',  subject:'pause',    label:'🍽️ Déjeuner & pause méritée', detail:'', fixed:false, checkable:false },
+      { id:'me4', time:'14h00–14h50',  subject:'maths',    label:'🔢 Maths – Préparation sujet 0', detail:'Identifie les chapitres à travailler, relis le cours ciblé.', fixed:false, checkable:true, done:false },
+      { id:'me5', time:'15h00–16h30',  subject:'tuteur',   label:'👨‍🏫 Tuteur Français', detail:'Correction du plan DS Douai + questions sur Le Menteur. Focus problématisation et axes.', fixed:true, checkable:false },
+      { id:'me6', time:'16h30–17h45',  subject:'détente',  label:'😌 Pause & plein air', detail:'Snack, sortie courte.', fixed:false, checkable:false },
+      { id:'me7', time:'17h45–18h45',  subject:'boxe',     label:'🥊 Boxe', detail:'Entraînement. Décompression physique indispensable.', fixed:true, checkable:false },
+      { id:'me8', time:'19h15–21h00',  subject:'maths',    label:'🔢 Maths – Sujet 0 (1)', detail:'Faire le premier sujet 0 en conditions réelles. Correction rigoureuse ensuite.', fixed:false, checkable:true, done:false },
+      { id:'me9', time:'21h15–22h30',  subject:'français', label:'📖 Français – Sido & LVDLV (intro)', detail:'Lire les extraits clés, noter les thèmes (nature, mémoire, écriture de soi).', fixed:false, checkable:true, done:false },
+    ]
+  },
+  {
+    day:'Jeudi', date:'5 juin', open:false,
+    note:'Journée libre de révisions',
+    slots:[
+      { id:'j1', time:'8h00–10h00',   subject:'maths',    label:'🔢 Maths – Chapitres difficiles', detail:'Identifie 2–3 chapitres les moins maîtrisés (suites, intégrales, géométrie…) et refais les exercices types.', fixed:false, checkable:true, done:false },
+      { id:'j2', time:'10h00–10h15',  subject:'pause',    label:'☕ Pause', detail:'', fixed:false, checkable:false },
+      { id:'j3', time:'10h15–12h15',  subject:'ds',       label:'🏋️ DS Entraînement #2 – Le Menteur', detail:'⏱ 2h minutées. Plan détaillé uniquement. Dissertation ou commentaire sur une scène/extrait choisi.', fixed:false, checkable:true, done:false },
+      { id:'j4', time:'12h15–14h00',  subject:'pause',    label:'🍽️ Déjeuner & sieste courte', detail:'', fixed:false, checkable:false },
+      { id:'j5', time:'14h00–16h00',  subject:'maths',    label:'🔢 Maths – Sujet 0 (2)', detail:'Deuxième sujet 0 en conditions. Correction immédiate et note les erreurs récurrentes.', fixed:false, checkable:true, done:false },
+      { id:'j6', time:'16h00–17h30',  subject:'français', label:'📖 Français – Discours de la Servitude Volontaire', detail:'Lire les passages essentiels, noter les arguments, la structure rhétorique, citations clés.', fixed:false, checkable:true, done:false },
+      { id:'j7', time:'17h30–21h30',  subject:'détente',  label:'😌 Soirée libre', detail:'Recharge mentale indispensable !', fixed:false, checkable:false },
+    ]
+  },
+  {
+    day:'Vendredi', date:'6 juin', open:false,
+    note:'Journée de consolidation',
+    slots:[
+      { id:'v1', time:'8h00–10h00',   subject:'ds',       label:'🏋️ DS Entraînement #3 – Sido & LVDLV', detail:'⏱ 2h minutées. Plan détaillé. Vise la rigueur : intro, 3 parties, transitions.', fixed:false, checkable:true, done:false },
+      { id:'v2', time:'10h00–12h00',  subject:'maths',    label:'🔢 Maths – Révision ciblée', detail:'Reprends les erreurs des sujets 0. Refais uniquement les exercices ratés.', fixed:false, checkable:true, done:false },
+      { id:'v3', time:'12h00–14h00',  subject:'pause',    label:'🍽️ Pause déjeuner', detail:'', fixed:false, checkable:false },
+      { id:'v4', time:'14h00–16h00',  subject:'français', label:'📖 Français – Disc. Serv. Volontaire (plan)', detail:'Construire 2 plans types (dissertation et commentaire) pour cette œuvre.', fixed:false, checkable:true, done:false },
+      { id:'v5', time:'16h00–17h30',  subject:'maths',    label:'🔢 Maths – Sujet 0 (3)', detail:'Troisième sujet 0, ou refaire les parties difficiles des précédents.', fixed:false, checkable:true, done:false },
+      { id:'v6', time:'17h30–19h00',  subject:'français', label:'📚 Français – Synthèse des 4 œuvres', detail:'Tableau récapitulatif : thèmes communs, différences, citations clés pour chaque œuvre.', fixed:false, checkable:true, done:false },
+      { id:'v7', time:'19h00–22h00',  subject:'détente',  label:'😌 Soirée libre', detail:'Film, jeux, détente totale.', fixed:false, checkable:false },
+    ]
+  },
+  {
+    day:'Samedi', date:'7 juin', open:false,
+    note:'Tuteur maths 11h00–12h30',
+    slots:[
+      { id:'sa1', time:'8h00–10h00',   subject:'ds',       label:'🏋️ DS Entraînement #4 – Discours Serv. Volontaire', detail:'⏱ 2h minutées. Dernier entraînement plan détaillé. Focus sur l\'intro et la conclusion.', fixed:false, checkable:true, done:false },
+      { id:'sa2', time:'10h00–11h00',  subject:'maths',    label:'🔢 Maths – Préparation tuteur', detail:'Note les questions précises. Relis les exercices ratés.', fixed:false, checkable:true, done:false },
+      { id:'sa3', time:'11h00–12h30',  subject:'tuteur',   label:'👨‍🏫 Tuteur Maths', detail:'Pose tes questions sur les chapitres difficiles. Fais corriger tes erreurs de méthode.', fixed:true, checkable:false },
+      { id:'sa4', time:'12h30–14h30',  subject:'pause',    label:'🍽️ Déjeuner & vraie pause', detail:'', fixed:false, checkable:false },
+      { id:'sa5', time:'14h30–16h30',  subject:'français', label:'📖 Français – Relecture fiches 4 œuvres', detail:'Relis toutes tes fiches. Mémorise 3 citations par œuvre minimum.', fixed:false, checkable:true, done:false },
+      { id:'sa6', time:'16h30–18h00',  subject:'maths',    label:'🔢 Maths – Formules & automatismes', detail:'Flashcards mentales : formules, théorèmes, réflexes de résolution.', fixed:false, checkable:true, done:false },
+      { id:'sa7', time:'18h00–22h00',  subject:'détente',  label:'😌 Soirée tranquille', detail:'Pas de révision intensive. Repose-toi bien.', fixed:false, checkable:false },
+    ]
+  },
+  {
+    day:'Dimanche', date:'8 juin — Veille Bac', open:false,
+    note:'Journée douce — Veille du bac',
+    slots:[
+      { id:'di1', time:'8h30–10h00',   subject:'français', label:'📖 Français – Dernière lecture fiches', detail:'Parcours léger de toutes tes fiches. Pas de nouveau contenu.', fixed:false, checkable:true, done:false },
+      { id:'di2', time:'10h00–11h30',  subject:'maths',    label:'🔢 Maths – Révision express', detail:'Formules, un ou deux exercices simples pour rester en jambes. Ne te surcharge pas.', fixed:false, checkable:true, done:false },
+      { id:'di3', time:'11h30–14h00',  subject:'pause',    label:'🍽️ Déjeuner tranquille', detail:'', fixed:false, checkable:false },
+      { id:'di4', time:'14h00–15h30',  subject:'français', label:'📝 Français – Méthode & réflexes', detail:'Relis ta méthode commentaire/dissertation. Visualise comment tu vas aborder le sujet.', fixed:false, checkable:true, done:false },
+      { id:'di5', time:'15h30–17h00',  subject:'détente',  label:'😌 Activité plaisir', detail:'Balade, sport léger, musique…', fixed:false, checkable:false },
+      { id:'di6', time:'17h00–19h00',  subject:'maths',    label:'🔢 Maths – Dernier tour de formules', detail:'Ferme les yeux, récite les formules. Très léger.', fixed:false, checkable:true, done:false },
+      { id:'di7', time:'19h00–22h00',  subject:'détente',  label:'🌙 Soirée calme – coucher tôt !', detail:'Prépare tes affaires. Dors bien, c\'est la meilleure préparation.', fixed:false, checkable:false },
+    ]
+  }
+];
+ 
+// ═══════════════════════════════════════════
+//  STORAGE
+// ═══════════════════════════════════════════
+const KEY = 'bacprep_v4';
+function load() {
+  try { const r = localStorage.getItem(KEY); if(r) return JSON.parse(r); } catch(e){}
+  return null;
+}
+function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch(e){} }
+ 
+let schedule = load() || JSON.parse(JSON.stringify(DEFAULT_SCHEDULE));
+ 
+// ═══════════════════════════════════════════
+//  EDIT STATE
+// ═══════════════════════════════════════════
+let editingSlot = null; // { di, sid }
+let addingDay = null;
+ 
+// ═══════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════
+function render() {
+  const container = document.getElementById('daysContainer');
+  container.innerHTML = '';
+  schedule.forEach((day, di) => container.appendChild(buildDay(day, di)));
+  updateStats();
+}
+ 
+function buildDay(day, di) {
+  const color = DAY_COLORS[di % DAY_COLORS.length];
+  const frCount = day.slots.filter(s => s.subject === 'français' || s.subject === 'ds').length;
+  const maCount = day.slots.filter(s => s.subject === 'maths').length;
+ 
+  const card = document.createElement('div');
+  card.className = 'day-card' + (day.open ? ' open' : '');
+  card.id = 'daycard-' + di;
+ 
+  // Header button
+  const headerBtn = document.createElement('button');
+  headerBtn.className = 'day-header-btn';
+  headerBtn.setAttribute('aria-label', 'Ouvrir ' + day.day);
+ 
+  const header = document.createElement('div');
+  header.className = 'day-header';
+  header.style.background = `linear-gradient(135deg, ${color}ee, ${color}99)`;
+ 
+  header.innerHTML = `
+    <div class="day-header-left">
+      <span class="day-name">${day.day}</span>
+      <span class="day-date">${day.date}</span>
+      ${day.note ? `<div class="day-note">📌 ${day.note}</div>` : ''}
+    </div>
+    <div class="day-header-right">
+      ${frCount > 0 ? `<span class="day-count">📖 ×${frCount}</span>` : ''}
+      ${maCount > 0 ? `<span class="day-count">🔢 ×${maCount}</span>` : ''}
+      <span class="day-chevron">▼</span>
+    </div>
+  `;
+  headerBtn.appendChild(header);
+  headerBtn.addEventListener('click', () => toggleDay(di));
+  card.appendChild(headerBtn);
+ 
+  // Body
+  const body = document.createElement('div');
+  body.className = 'day-body';
+  const inner = document.createElement('div');
+  inner.className = 'day-inner';
+ 
+  day.slots.forEach(slot => {
+    if (editingSlot && editingSlot.di === di && editingSlot.sid === slot.id) {
+      inner.appendChild(buildEditForm(slot, di, color));
+    } else {
+      inner.appendChild(buildSlotCard(slot, di));
+    }
+  });
+ 
+  // Add form
+  if (addingDay === di) {
+    inner.appendChild(buildAddForm(di, color));
+  } else {
+    const addBtn = document.createElement('button');
+    addBtn.className = 'add-slot-btn';
+    addBtn.textContent = '➕ Ajouter un créneau';
+    addBtn.addEventListener('click', () => { addingDay = di; editingSlot = null; render(); });
+    inner.appendChild(addBtn);
+  }
+ 
+  body.appendChild(inner);
+  card.appendChild(body);
+  return card;
+}
+ 
+function buildSlotCard(slot, di) {
+  const col = SUBJECTS[slot.subject] || SUBJECTS.pause;
+  const div = document.createElement('div');
+  div.className = 'slot-card' + (slot.done ? ' done-card' : '');
+  div.style.background = col.bg;
+  div.style.borderColor = col.border;
+ 
+  const left = document.createElement('div');
+  left.className = 'slot-left';
+ 
+  const meta = document.createElement('div');
+  meta.className = 'slot-meta';
+  meta.innerHTML = `
+    <span class="slot-badge" style="background:${col.badge}">${slot.subject}</span>
+    <span class="slot-time">${slot.time}</span>
+    ${slot.fixed ? '<span class="slot-fixed-tag">🔒 fixe</span>' : ''}
+  `;
+ 
+  const label = document.createElement('div');
+  label.className = 'slot-label';
+  label.style.color = col.text;
+  label.textContent = slot.label;
+ 
+  left.appendChild(meta);
+  left.appendChild(label);
+ 
+  if (slot.detail) {
+    const det = document.createElement('div');
+    det.className = 'slot-detail';
+    det.textContent = slot.detail;
+    left.appendChild(det);
+  }
+ 
+  // Checkbox
+  if (slot.checkable) {
+    const checkRow = document.createElement('div');
+    checkRow.className = 'check-row';
+    const box = document.createElement('div');
+    box.className = 'check-box' + (slot.done ? ' ticked' : '');
+    const lbl = document.createElement('span');
+    lbl.className = 'check-txt';
+    lbl.textContent = slot.done ? 'Session accomplie ✓' : 'Marquer comme faite';
+    box.addEventListener('click', () => toggleDone(di, slot.id));
+    checkRow.appendChild(box);
+    checkRow.appendChild(lbl);
+    left.appendChild(checkRow);
+  }
+ 
+  div.appendChild(left);
+ 
+  // Actions
+  if (!slot.fixed) {
+    const actions = document.createElement('div');
+    actions.className = 'slot-actions';
+ 
+    const editBtn = document.createElement('button');
+    editBtn.className = 'action-btn';
+    editBtn.style.borderColor = col.border;
+    editBtn.style.color = col.text;
+    editBtn.title = 'Modifier';
+    editBtn.textContent = '✏️';
+    editBtn.addEventListener('click', () => { editingSlot = { di, sid: slot.id }; addingDay = null; render(); });
+ 
+    const delBtn = document.createElement('button');
+    delBtn.className = 'action-btn';
+    delBtn.style.borderColor = '#ffcdd2';
+    delBtn.style.color = '#c62828';
+    delBtn.title = 'Supprimer';
+    delBtn.textContent = '🗑️';
+    delBtn.addEventListener('click', () => deleteSlot(di, slot.id));
+ 
+    actions.appendChild(editBtn);
+    actions.appendChild(delBtn);
+    div.appendChild(actions);
+  }
+ 
+  return div;
+}
+ 
+function buildEditForm(slot, di, accentColor) {
+  const col = SUBJECTS[slot.subject] || SUBJECTS.pause;
+  const form = document.createElement('div');
+  form.className = 'edit-form';
+  form.style.background = col.bg;
+  form.style.borderColor = col.border;
+ 
+  let subjOptions = Object.keys(SUBJECTS).map(s =>
+    `<option value="${s}"${s===slot.subject?' selected':''}>${s}</option>`
+  ).join('');
+ 
+  form.innerHTML = `
+    <div class="edit-form-row">
+      <input id="ef-time" value="${slot.time}" placeholder="Horaire ex: 15h00–16h30">
+      <select id="ef-subj">${subjOptions}</select>
+    </div>
+    <input id="ef-label" value="${slot.label}" placeholder="Titre du créneau">
+    <textarea id="ef-detail" rows="2" placeholder="Détail (optionnel)">${slot.detail||''}</textarea>
+    <div style="display:flex;gap:8px">
+      <button class="edit-save-btn" id="ef-save" style="background:${col.badge}">✅ Sauvegarder</button>
+      <button class="edit-cancel-btn" id="ef-cancel">Annuler</button>
+    </div>
+  `;
+ 
+  form.querySelector('#ef-save').addEventListener('click', () => {
+    const day = schedule[di];
+    const s = day.slots.find(x => x.id === slot.id);
+    if(s) {
+      s.time    = form.querySelector('#ef-time').value;
+      s.subject = form.querySelector('#ef-subj').value;
+      s.label   = form.querySelector('#ef-label').value;
+      s.detail  = form.querySelector('#ef-detail').value;
+    }
+    editingSlot = null;
+    save(schedule);
+    render();
+    showToast('Créneau modifié ✓');
+  });
+  form.querySelector('#ef-cancel').addEventListener('click', () => { editingSlot = null; render(); });
+ 
+  return form;
+}
+ 
+function buildAddForm(di, accentColor) {
+  const form = document.createElement('div');
+  form.className = 'edit-form';
+  form.style.background = '#FAFAFA';
+  form.style.borderColor = '#aaa';
+  form.style.borderStyle = 'dashed';
+ 
+  let subjOptions = Object.keys(SUBJECTS).map(s =>
+    `<option value="${s}"${s==='français'?' selected':''}>${s}</option>`
+  ).join('');
+ 
+  form.innerHTML = `
+    <div class="edit-form-row">
+      <input id="af-time" placeholder="Horaire ex: 15h00–16h30">
+      <select id="af-subj">${subjOptions}</select>
+    </div>
+    <input id="af-label" placeholder="Titre du créneau">
+    <textarea id="af-detail" rows="2" placeholder="Détail (optionnel)"></textarea>
+    <div style="display:flex;gap:8px">
+      <button class="edit-save-btn" id="af-add" style="background:#333">➕ Ajouter</button>
+      <button class="edit-cancel-btn" id="af-cancel">Annuler</button>
+    </div>
+  `;
+ 
+  form.querySelector('#af-add').addEventListener('click', () => {
+    const lbl = form.querySelector('#af-label').value.trim();
+    if (!lbl) { showToast('Ajoute un titre !'); return; }
+    schedule[di].slots.push({
+      id: 'c_' + Date.now(),
+      time: form.querySelector('#af-time').value || 'Horaire libre',
+      subject: form.querySelector('#af-subj').value,
+      label: lbl,
+      detail: form.querySelector('#af-detail').value,
+      fixed: false, checkable: true, done: false
+    });
+    addingDay = null;
+    save(schedule);
+    render();
+    showToast('Créneau ajouté ✓');
+  });
+  form.querySelector('#af-cancel').addEventListener('click', () => { addingDay = null; render(); });
+ 
+  return form;
+}
+ 
+// ═══════════════════════════════════════════
+//  INTERACTIONS
+// ═══════════════════════════════════════════
+function toggleDay(di) {
+  schedule[di].open = !schedule[di].open;
+  save(schedule);
+  const card = document.getElementById('daycard-' + di);
+  if(card) card.classList.toggle('open', schedule[di].open);
+}
+ 
+function toggleDone(di, sid) {
+  const slot = schedule[di].slots.find(s => s.id === sid);
+  if(slot) { slot.done = !slot.done; save(schedule); render(); showToast(slot.done ? '✓ Session accomplie !' : 'Remis en cours'); }
+}
+ 
+function deleteSlot(di, sid) {
+  if(confirm('Supprimer ce créneau ?')) {
+    schedule[di].slots = schedule[di].slots.filter(s => s.id !== sid);
+    save(schedule);
+    render();
+    showToast('Créneau supprimé');
+  }
+}
+ 
+function updateStats() {
+  let total = 0, done = 0;
+  schedule.forEach(d => d.slots.forEach(s => { if(s.checkable){ total++; if(s.done) done++; } }));
+  document.getElementById('statDone').textContent = done;
+  document.getElementById('statTotal').textContent = total;
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('statPct').textContent = pct + '%';
+  document.getElementById('progressLabel').textContent = done + ' / ' + total + ' sessions';
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+ 
+// ═══════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════
+function switchPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  document.querySelector(`.nav-tab[onclick="switchPanel('${name}')"]`).classList.add('active');
+  document.getElementById('bnav-' + name).classList.add('active');
+}
+ 
+// ═══════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════
+let toastT;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('show'), 2200);
+}
+ 
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+render();
+</script>
+</body>
+</html>
